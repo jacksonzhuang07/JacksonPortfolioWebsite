@@ -18,42 +18,17 @@ interface GitHubRepo {
 
 const GITHUB_USERNAME = "jacksonzhuang07"
 
-// ============================================================
-// CURATED PROJECTS LIST
-// Add or remove repository names to control which projects appear.
-// Leave empty [] to show all non-forked repos sorted by stars.
-// ============================================================
-const CURATED_REPOS: string[] = [
-  "EpictetusAIAgent",
-  "QuotationGeneratorUPS",
-  "Amilia-Transactional-Data-Project",
-  "SanFranciscoParksDataAnalysis",
-  "ColorFreeAntigravity",
-  "AndroidAppColorFree",
-]
-
 const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
 export function Projects() {
   const { data: repos, error, isLoading } = useSWR<GitHubRepo[]>(
-    `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=30`,
+    `https://api.github.com/users/${GITHUB_USERNAME}/starred?per_page=30`,
     fetcher
   )
 
-  // Filter to curated repos if list is provided, otherwise show top 6 by stars
   const projects = repos
     ?.filter((repo) => !repo.fork)
-    .filter((repo) => 
-      CURATED_REPOS.length === 0 || CURATED_REPOS.includes(repo.name)
-    )
-    .sort((a, b) => {
-      // If curated, maintain the order from CURATED_REPOS
-      if (CURATED_REPOS.length > 0) {
-        return CURATED_REPOS.indexOf(a.name) - CURATED_REPOS.indexOf(b.name)
-      }
-      return b.stargazers_count - a.stargazers_count
-    })
-    .slice(0, CURATED_REPOS.length > 0 ? CURATED_REPOS.length : 6)
+    .sort((a, b) => b.stargazers_count - a.stargazers_count)
 
   return (
     <section id="projects" className="py-24 px-6 bg-card">
@@ -125,7 +100,7 @@ export function Projects() {
                   </div>
                 </div>
 
-                <p className="mt-3 text-muted-foreground leading-relaxed line-clamp-2">
+                <p className="mt-3 text-muted-foreground leading-relaxed">
                   {project.description || "No description provided."}
                 </p>
 
